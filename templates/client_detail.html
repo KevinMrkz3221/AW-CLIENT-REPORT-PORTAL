@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ client.client1_name }} — AW Client Report Portal{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ client.client1_name }}{% if client.client2_name %} &amp; {{ client.client2_name }}{% endif %}</h1>
+    <div class="sub">{{ money(client.monthly_salary, 0) }} inflow / {{ money(client.monthly_expense_budget, 0) }} outflow per month</div>
+  </div>
+  <div>
+    <a class="btn" href="{{ url_for('report_new', client_id=client.id) }}">Generate New Report</a>
+    <a class="btn btn-ghost" href="{{ url_for('client_edit', client_id=client.id) }}">Edit Profile</a>
+  </div>
+</div>
+
+{% for cat, cat_label, dot in [
+    ("retirement", "Retirement Accounts", "retirement"),
+    ("non_retirement", "Non-Retirement Accounts", "non_retirement"),
+    ("trust", "Trust", "trust"),
+    ("liability", "Liabilities", "liability")] %}
+<div class="card">
+  <div class="section-title">
+    <h2><span class="dot dot-{{ dot }}"></span>{{ cat_label }}</h2>
+  </div>
+
+  {% if grouped[cat] %}
+    {% for a in grouped[cat] %}
+    <div class="account-row">
+      <div>
+        <strong>{{ a.account_type }}</strong>
+        {% if a.account_number_last4 %}<span class="account-meta">···{{ a.account_number_last4 }}</span>{% endif %}
+        <span class="badge">{{ {"client1": client.client1_name, "client2": client.client2_name, "joint": "Joint"}[a.owner] }}</span>
+        {% if a.role %}<span class="badge">{{ a.role.replace('_', ' ')|title }}</span>{% endif %}
+        {% if a.show_on_sacs_page2 %}<span class="badge">Shown on SACS pg.2</span>{% endif %}
+        {% if a.has_cash_balance %}<span class="account-meta">has cash sub-balance</span>{% endif %}
+        {% if a.interest_rate %}<span class="account-meta">{{ a.interest_rate }}% interest</span>{% endif %}
+      </div>
+      <form method="post" action="{{ url_for('account_archive', account_id=a.id) }}" onsubmit="return confirm('Archive this account?')">
+        <button class="btn btn-ghost btn-sm" type="submit">Archive</button>
+      </form>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="account-meta">No {{ cat_label|lower }} on file.</p>
+  {% endif %}
+
+  <form class="inline-form" method="post" action="{{ url_for('account_add', client_id=client.id) }}">
+    <input type="hidden" name="category" value="{{ cat }}">
+    <div class="field">
+      <label>Owner</label>
+      <select name="owner">
+        {% if cat != "retirement" %}<option value="joint">Joint</option>{% endif %}
+        <option value="client1">{{ client.client1_name }}</option>
+        {% if client.client2_name %}<option value="client2">{{ client.client2_name }}</option>{% endif %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Account Type</label>
+      <input type="text" name="account_type" list="suggestions-{{ cat }}" placeholder="e.g. Roth IRA" required>
+      <datalist id="suggestions-{{ cat }}">
+        {% for s in type_suggestions.get(cat, []) %}<option value="{{ s }}">{% endfor %}
+      </datalist>
+    </div>
+    <div class="field">
+      <label>Last 4 (optional)</label>
+      <input type="text" name="account_number_last4" maxlength="4">
+    </div>
+    {% if cat == "liability" %}
+    <div class="field"><label>Interest Rate %</label><input type="number" step="0.01" name="interest_rate"></div>
+    {% else %}
+    <div class="field checkbox-field" style="margin-top:22px"><input type="checkbox" name="has_cash_balance" id="cash-{{cat}}"><label for="cash-{{cat}}">Has cash sub-balance</label></div>
+    {% endif %}
+    {% if cat == "non_retirement" %}
+    <div class="field checkbox-field" style="margin-top:22px"><input type="checkbox" name="show_on_sacs_page2" id="sacs2-{{cat}}"><label for="sacs2-{{cat}}">Show on SACS pg.2 (Schwab/investment)</label></div>
+    {% endif %}
+    <button class="btn btn-sm" type="submit">Add</button>
+  </form>
+</div>
+{% endfor %}
+
+<div class="card">
+  <div class="section-title"><h2>Report History</h2></div>
+  {% if reports %}
+  <table class="list">
+    <thead><tr><th>Date</th><th>Net Worth</th><th>Liabilities</th><th></th></tr></thead>
+    <tbody>
+    {% for r in reports %}
+      <tr>
+        <td>{{ r.report_date }}</td>
+        <td>{{ money(r.grand_total) }}</td>
+        <td>{{ money(r.liabilities_total) }}</td>
+        <td style="text-align:right">
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('report_detail', snapshot_id=r.id) }}">View / Download</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="account-meta">No reports generated yet for this client.</p>
+  {% endif %}
+</div>
+
+<form method="post" action="{{ url_for('client_delete', client_id=client.id) }}" onsubmit="return confirm('Remove this client and all their data? This cannot be undone.')">
+  <button class="btn btn-danger btn-sm" type="submit">Delete Client</button>
+</form>
+{% endblock %}

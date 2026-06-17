@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Generate Report — {{ client.client1_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Generate Report</h1>
+    <div class="sub">{{ client.client1_name }}{% if client.client2_name %} & {{ client.client2_name }}{% endif %} — enter current balances below</div>
+  </div>
+</div>
+
+<form method="post" id="report-form" data-client-id="{{ client.id }}">
+  <div class="card" style="position:sticky; top:14px; z-index:5;">
+    <div class="section-title"><h2>Live Totals</h2></div>
+    <div class="summary-grid" id="summary-grid">
+      <div class="summary-box"><div class="label">Excess (Inflow − Outflow)</div><div class="value" data-field="excess">{{ money(client.monthly_salary - client.monthly_expense_budget) }}</div></div>
+      <div class="summary-box"><div class="label">Private Reserve Target</div><div class="value" data-field="private_reserve_target">—</div></div>
+      <div class="summary-box"><div class="label">Grand Total Net Worth</div><div class="value" data-field="grand_total">—</div></div>
+      <div class="summary-box"><div class="label">{{ client.client1_name }} Retirement</div><div class="value" data-field="client1_retirement_total">—</div></div>
+      {% if client.client2_name %}<div class="summary-box"><div class="label">{{ client.client2_name }} Retirement</div><div class="value" data-field="client2_retirement_total">—</div></div>{% endif %}
+      <div class="summary-box"><div class="label">Liabilities (separate)</div><div class="value" data-field="liabilities_total">—</div></div>
+    </div>
+  </div>
+
+  {% for cat, cat_label, dot in [
+      ("retirement", "Retirement Accounts", "retirement"),
+      ("non_retirement", "Non-Retirement Accounts", "non_retirement"),
+      ("trust", "Trust", "trust"),
+      ("liability", "Liabilities", "liability")] %}
+  <div class="card">
+    <div class="section-title"><h2><span class="dot dot-{{ dot }}"></span>{{ cat_label }}</h2></div>
+    {% if grouped[cat] %}
+      {% for a in grouped[cat] %}
+      {% set last = last_balances.get(a.id) %}
+      <div class="balance-entry {{ 'incomplete' if not last }}">
+        <div>
+          <div class="acc-label">{{ a.account_type }}{% if a.account_number_last4 %} <span class="account-meta">···{{ a.account_number_last4 }}</span>{% endif %}
+            <span class="badge">{{ {"client1": client.client1_name, "client2": client.client2_name, "joint": "Joint"}[a.owner] }}</span>
+            {% if not last %}<span class="badge badge-warn">No prior value</span>{% endif %}
+          </div>
+          {% if last %}<div class="last-value">Last quarter ({{ last.report_date }}): {{ money(last.balance) }}</div>{% endif %}
+        </div>
+        <div>
+          <input type="number" step="0.01" name="balance_{{ a.id }}" class="balance-input"
+                 value="{{ last.balance if last else '' }}" placeholder="Balance" required>
+        </div>
+        <div>
+          {% if a.has_cash_balance %}
+          <input type="number" step="0.01" name="cash_{{ a.id }}" class="balance-input"
+                 value="{{ last.cash_balance if last and last.cash_balance is not none else '' }}" placeholder="Cash balance">
+          {% endif %}
+        </div>
+        <div>
+          {% if last %}<button type="button" class="use-last-btn" data-target="balance_{{ a.id }}" data-value="{{ last.balance }}">Use last</button>{% endif %}
+          <label class="checkbox-field" style="font-size:.72rem; margin-top:4px;">
+            <input type="checkbox" name="stale_{{ a.id }}" {{ 'checked' if a.is_stale_default }}> not current
+          </label>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="account-meta">No {{ cat_label|lower }} on file for this client.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <button class="btn" type="submit">Generate Report</button>
+  <a class="btn btn-ghost" href="{{ url_for('client_detail', client_id=client.id) }}">Cancel</a>
+</form>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

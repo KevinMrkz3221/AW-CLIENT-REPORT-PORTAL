@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Report — {{ client.client1_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Report — {{ snapshot.report_date }}</h1>
+    <div class="sub">{{ client.client1_name }}{% if client.client2_name %} & {{ client.client2_name }}{% endif %}</div>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('client_detail', client_id=client.id) }}">Back to Client</a>
+</div>
+
+<div class="card">
+  <div class="section-title"><h2>Summary</h2></div>
+  <div class="summary-grid">
+    <div class="summary-box"><div class="label">Inflow</div><div class="value">{{ money(snapshot.inflow, 0) }}</div></div>
+    <div class="summary-box"><div class="label">Outflow</div><div class="value">{{ money(snapshot.outflow, 0) }}</div></div>
+    <div class="summary-box"><div class="label">Excess → Private Reserve</div><div class="value">{{ money(snapshot.excess, 0) }}</div></div>
+    <div class="summary-box"><div class="label">Private Reserve Target</div><div class="value">{{ money(snapshot.private_reserve_target) }}</div></div>
+    <div class="summary-box"><div class="label">Grand Total Net Worth</div><div class="value">{{ money(snapshot.grand_total) }}</div></div>
+    <div class="summary-box"><div class="label">Liabilities (separate)</div><div class="value">{{ money(snapshot.liabilities_total) }}</div></div>
+  </div>
+
+  <div class="pdf-actions">
+    <a class="btn" href="{{ url_for('report_sacs_pdf', snapshot_id=snapshot.id) }}" target="_blank">Download SACS PDF</a>
+    <a class="btn" href="{{ url_for('report_tcc_pdf', snapshot_id=snapshot.id) }}" target="_blank">Download TCC PDF</a>
+  </div>
+  <p class="account-meta" style="margin-top:14px;">
+    Canva export was discussed but not confirmed as a v1 requirement (Rebecca: "we don't want to do it in either [Canva or Word], ideally").
+    PDF download is the primary deliverable here; Canva export is left as a flagged follow-up rather than guessed at.
+  </p>
+</div>
+{% endblock %}

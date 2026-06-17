@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Clients — AW Client Report Portal{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Clients</h1>
+    <div class="sub">{{ clients|length }} client{{ 's' if clients|length != 1 }} on file</div>
+  </div>
+  <a class="btn" href="{{ url_for('client_new') }}">+ New Client</a>
+</div>
+
+<div class="card">
+  {% if clients %}
+  <table class="list">
+    <thead>
+      <tr><th>Client</th><th>Inflow / Outflow</th><th>Last Report</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in clients %}
+      <tr>
+        <td>
+          <strong>{{ c.client1_name }}{% if c.client2_name %} & {{ c.client2_name }}{% endif %}</strong>
+        </td>
+        <td class="account-meta">{{ money(c.monthly_salary, 0) }} / {{ money(c.monthly_expense_budget, 0) }} mo</td>
+        <td class="account-meta">{{ c.last_report_date or "Never generated" }}</td>
+        <td style="text-align:right">
+          <a class="btn btn-sm" href="{{ url_for('report_new', client_id=c.id) }}">Generate Report</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('client_detail', client_id=c.id) }}">Open</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <p>No clients yet. Add the first one to start generating SACS and TCC reports.</p>
+    <a class="btn" href="{{ url_for('client_new') }}">+ New Client</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

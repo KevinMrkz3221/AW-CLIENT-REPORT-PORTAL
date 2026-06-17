@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if client else "New" }} Client — AW Client Report Portal{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ "Edit Client" if client else "New Client" }}</h1>
+</div>
+
+<form class="card" method="post">
+  <h2>Client 1</h2>
+  <div class="field-row-3">
+    <div class="field"><label for="client1_name">Full Name *</label>
+      <input type="text" id="client1_name" name="client1_name" required value="{{ client.client1_name if client else '' }}"></div>
+    <div class="field"><label for="client1_dob">Date of Birth</label>
+      <input type="date" id="client1_dob" name="client1_dob" value="{{ client.client1_dob if client else '' }}"></div>
+    <div class="field"><label for="client1_ssn4">Last 4 of SSN</label>
+      <input type="text" id="client1_ssn4" name="client1_ssn4" maxlength="4" pattern="\d{4}" value="{{ client.client1_ssn4 if client else '' }}"></div>
+  </div>
+
+  <h2>Client 2 <span class="account-meta">(leave blank if single client)</span></h2>
+  <div class="field-row-3">
+    <div class="field"><label for="client2_name">Full Name</label>
+      <input type="text" id="client2_name" name="client2_name" value="{{ client.client2_name if client else '' }}"></div>
+    <div class="field"><label for="client2_dob">Date of Birth</label>
+      <input type="date" id="client2_dob" name="client2_dob" value="{{ client.client2_dob if client else '' }}"></div>
+    <div class="field"><label for="client2_ssn4">Last 4 of SSN</label>
+      <input type="text" id="client2_ssn4" name="client2_ssn4" maxlength="4" pattern="\d{4}" value="{{ client.client2_ssn4 if client else '' }}"></div>
+  </div>
+
+  <h2>Cashflow (SACS)</h2>
+  <div class="field-row-3">
+    <div class="field"><label for="monthly_salary">Monthly Inflow (after-tax) *</label>
+      <input type="number" step="0.01" id="monthly_salary" name="monthly_salary" required value="{{ client.monthly_salary if client else '' }}"></div>
+    <div class="field"><label for="monthly_expense_budget">Monthly Outflow (agreed budget) *</label>
+      <input type="number" step="0.01" id="monthly_expense_budget" name="monthly_expense_budget" required value="{{ client.monthly_expense_budget if client else '' }}"></div>
+    <div class="field"><label for="insurance_deductibles_total">Total Insurance Deductibles</label>
+      <input type="number" step="0.01" id="insurance_deductibles_total" name="insurance_deductibles_total" value="{{ client.insurance_deductibles_total if client else '' }}">
+      <div class="account-meta">Used for Private Reserve target = 6 × outflow + this.</div>
+    </div>
+  </div>
+
+  <h2>Trust</h2>
+  <div class="field">
+    <label for="trust_property_address">Property Address (for Zillow Zestimate lookup)</label>
+    <input type="text" id="trust_property_address" name="trust_property_address" value="{{ client.trust_property_address if client else '' }}">
+  </div>
+
+  <div class="field">
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes" rows="2">{{ client.notes if client else '' }}</textarea>
+  </div>
+
+  <button class="btn" type="submit">{{ "Save Changes" if client else "Create Client" }}</button>
+  {% if client %}<a class="btn btn-ghost" href="{{ url_for('client_detail', client_id=client.id) }}">Cancel</a>{% endif %}
+</form>
+{% if not client %}
+<p class="account-meta">After creating the client, you'll be able to add their retirement, non-retirement, trust, and liability accounts. Three Pinnacle bank accounts (Inflow, Outflow, Private Reserve) are added automatically — every client has these.</p>
+{% endif %}
+{% endblock %}

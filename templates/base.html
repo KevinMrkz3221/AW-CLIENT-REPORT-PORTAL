@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}AW Client Report Portal{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}">
+    <span class="brand-mark" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 26 26"><circle cx="8" cy="9" r="6.5" fill="#3F7D4F"/><circle cx="18" cy="9" r="6.5" fill="#B3463F"/><circle cx="13" cy="19" r="6.5" fill="#1F4E79"/></svg>
+    </span>
+    <span class="brand-text">AW Client Report Portal</span>
+  </a>
+  <nav>
+    <a href="{{ url_for('index') }}">Clients</a>
+    <a href="{{ url_for('client_new') }}">+ New Client</a>
+  </nav>
+</header>
+<main class="page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="ledger-foot">
+  <span>AW Client Report Portal — internal tool, EF Financial Planning</span>
+</footer>
+</body>
+</html>
